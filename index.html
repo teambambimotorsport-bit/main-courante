@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#f5a623">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Main Courante">
+<title>Main Courante — Rallye</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0a0a0b;
+    --surface: #141416;
+    --card: #1c1c1f;
+    --border: #2a2a2f;
+    --accent: #f5a623;
+    --accent2: #e8f523;
+    --green: #23f57a;
+    --red: #f52357;
+    --blue: #2378f5;
+    --text: #f0f0f0;
+    --muted: #666;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 80px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 10px 14px 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .header-stats .stat {
+    flex: 1;
+    text-align: center;
+    background: var(--card);
+    border-radius: 7px;
+    padding: 4px 2px;
+  }
+
+  .header-stats .stat-val {
+    font-size: 20px;
+  }
+
+  .header-stats .stat-lbl {
+    font-size: 8px;
+  }
+
+  .header-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .header-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .clock {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent2);
+    text-align: right;
+  }
+
+  .clock-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-align: right;
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 12px 14px 4px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  /* ADD COMPETITOR FORM */
+  .add-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .form-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  input[type="text"], input[type="number"], input[type="time"] {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 10px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.5;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 2px;
+    padding: 12px 20px;
+    transition: transform 0.1s, opacity 0.2s;
+    width: 100%;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .btn-radio {
+    background: var(--blue);
+    color: #fff;
+    font-size: 15px;
+    letter-spacing: 1px;
+    margin-top: 6px;
+  }
+
+  /* COMPETITOR CARDS */
+  .competitor-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .competitor-card.passed { border-color: var(--accent); }
+  .competitor-card.abandoned { border-color: #888; opacity: 0.6; }
+  .competitor-card.arrived { border-color: var(--green); opacity: 0.7; }
+  .competitor-card.late { border-color: var(--red); animation: pulse-red 1.5s infinite; }
+
+  @keyframes pulse-red {
+    0%, 100% { border-color: var(--red); }
+    50% { border-color: #ff6b6b; box-shadow: 0 0 12px rgba(245,35,87,0.4); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .car-number {
+    font-family: var(--font-display);
+    font-size: 44px;
+    line-height: 1;
+    color: var(--accent);
+    min-width: 70px;
+    text-align: center;
+  }
+
+  .car-info {
+    flex: 1;
+  }
+
+  .car-name {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+
+  .car-times {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .time-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .badge-depart {
+    background: rgba(35,120,245,0.2);
+    color: var(--blue);
+    border: 1px solid rgba(35,120,245,0.4);
+  }
+
+  .badge-passage {
+    background: rgba(245,166,35,0.2);
+    color: var(--accent);
+    border: 1px solid rgba(245,166,35,0.4);
+  }
+
+  .badge-arrivee {
+    background: rgba(35,245,122,0.2);
+    color: var(--green);
+    border: 1px solid rgba(35,245,122,0.4);
+  }
+
+  .badge-late {
+    background: rgba(245,35,87,0.2);
+    color: var(--red);
+    border: 1px solid rgba(245,35,87,0.4);
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .status-dot.waiting { background: var(--muted); }
+  .status-dot.passed { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .status-dot.arrived { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .status-dot.late { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .status-dot.abandoned { background: #888; }
+
+  /* ACTION BUTTONS */
+  .card-actions {
+    display: flex;
+    border-top: 1px solid var(--border);
+  }
+
+  .action-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    padding: 12px 8px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .action-btn:last-child { border-right: none; }
+  .action-btn:active { opacity: 0.7; transform: scale(0.98); }
+
+  .action-btn.passage-btn:not(:disabled) {
+    color: var(--accent);
+  }
+
+  .action-btn.passage-btn:not(:disabled):hover {
+    background: rgba(245,166,35,0.1);
+  }
+
+  .action-btn.arrivee-btn:not(:disabled) {
+    color: var(--green);
+  }
+
+  .action-btn.arrivee-btn:not(:disabled):hover {
+    background: rgba(35,245,122,0.1);
+  }
+
+  .action-btn.delete-btn {
+    color: var(--red);
+    flex: 0;
+    padding: 12px 16px;
+  }
+
+  .action-btn.abandon-btn {
+    color: #ff8c00;
+    flex: 0;
+    padding: 12px 14px;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .action-btn.abandon-btn.active {
+    color: #fff;
+    background: rgba(255, 140, 0, 0.25);
+  }
+
+  .action-btn.edit-btn {
+    color: #aaa;
+    flex: 0;
+    padding: 12px 14px;
+  }
+
+  .action-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* RADIO MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: flex-end;
+    padding: 16px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 2px solid var(--blue);
+    border-radius: 18px;
+    padding: 20px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+
+  .modal-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .btn-cancel {
+    background: var(--border);
+    color: var(--text);
+    flex: 1;
+  }
+
+  .btn-confirm {
+    background: var(--blue);
+    color: #fff;
+    flex: 2;
+  }
+
+  .stat-val {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .stat-lbl {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .stat-val.c-waiting { color: var(--muted); }
+  .stat-val.c-passed { color: var(--accent); }
+  .stat-val.c-arrived { color: var(--green); }
+  .stat-val.c-late { color: var(--red); }
+
+  @keyframes blink-late {
+    0%, 100% { opacity: 1; background: rgba(245,35,87,0.25); }
+    50% { opacity: 0.3; background: transparent; }
+  }
+
+  .stat-late-alert {
+    border-radius: 7px;
+    animation: blink-late 0.8s infinite;
+  }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--green);
+    color: #000;
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 2px;
+    padding: 10px 24px;
+    border-radius: 30px;
+    z-index: 300;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.error { background: var(--red); color: #fff; }
+  .toast.warning { background: var(--accent); color: #000; }
+
+  /* POSTE INFO */
+  .poste-info {
+    background: linear-gradient(135deg, rgba(245,166,35,0.1), rgba(35,120,245,0.1));
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .poste-label { font-size: 11px; color: var(--muted); }
+  .poste-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text); }
+
+  /* FILTER TABS */
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 14px;
+    overflow-x: auto;
+  }
+
+  .filter-tab {
+    border: none;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+    background: var(--border);
+    color: var(--muted);
+  }
+
+  .filter-tab.active {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+
+  .delta-time {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .delta-time.late { color: var(--red); font-weight: 700; }
+  .delta-time.ontime { color: var(--green); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="header-title">MAIN COURANTE</div>
+      <div class="header-sub" id="poste-display-sub">COMMISSAIRE DE COURSE</div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:1px;letter-spacing:1px" id="rallye-display-header"></div>
+    </div>
+    <div style="text-align:right">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="clock-label">HEURE LOCALE</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat">
+      <div class="stat-val c-waiting" id="stat-total">0</div>
+      <div class="stat-lbl">Engagés</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val c-passed" id="stat-passed">0</div>
+      <div class="stat-lbl">Passés</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val c-arrived" id="stat-arrived">0</div>
+      <div class="stat-lbl">Arrivés</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val c-late" id="stat-late" onclick="silenceAlarm()" style="cursor:pointer" title="Appuyer pour couper le son">0</div>
+      <div class="stat-lbl" style="cursor:pointer" onclick="silenceAlarm()">Retard</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-abandoned" style="color:#888">0</div>
+      <div class="stat-lbl">Abandon</div>
+    </div>
+  </div>
+</header>
+
+<div class="poste-info">
+  <div>
+    <div class="poste-label">POSTE N°</div>
+    <div class="poste-val" id="poste-display">—</div>
+  </div>
+  <div>
+    <div class="poste-label">SPÉCIALE</div>
+    <div class="poste-val" id="speciale-display">—</div>
+  </div>
+  <div style="text-align:right">
+    <div class="poste-label">COMMISSAIRE</div>
+    <div class="poste-val" id="commissaire-display">—</div>
+  </div>
+</div>
+
+<div class="filter-tabs">
+  <button class="filter-tab active" onclick="setFilter('all')">Tous</button>
+  <button class="filter-tab" onclick="setFilter('waiting')">En attente</button>
+  <button class="filter-tab" onclick="setFilter('passed')">Passés</button>
+  <button class="filter-tab" onclick="setFilter('arrived')">Arrivés</button>
+  <button class="filter-tab" onclick="setFilter('late')">⚠ Retard</button>
+  <button class="filter-tab" onclick="setFilter('abandoned')">🚫 Abandon</button>
+</div>
+
+<div class="section">
+  <div class="section-title">⚙ Configuration</div>
+  <div class="add-form" id="config-form">
+    <div class="form-group" style="margin-bottom:10px">
+      <div class="form-label">Nom du Rallye</div>
+      <input type="text" id="input-rallye" placeholder="Rallye du Mont-Blanc">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">Poste N°</div>
+        <input type="text" id="input-poste" placeholder="A3" maxlength="5">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Spéciale</div>
+        <input type="text" id="input-speciale" placeholder="ES4">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Commissaire</div>
+        <input type="text" id="input-commissaire" placeholder="Nom">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="saveConfig()">VALIDER</button>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" style="background:#2378f5;color:#fff;flex:1;font-size:14px" onclick="exportSauvegarde()">💾 SAUVEGARDER</button>
+      <button class="btn" style="background:#444;color:#fff;flex:1;font-size:14px" onclick="document.getElementById('import-file').click()">📂 RESTAURER</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importSauvegarde(event)">
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">📻 Ajouter un équipage (radio)</div>
+  <div class="add-form">
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">N° Équipage</div>
+        <input type="number" id="input-numero" placeholder="17" min="1" max="999">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Pilote / Équipage</div>
+        <input type="text" id="input-nom" placeholder="Dupont / Martin">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">Heure de départ (radio)</div>
+        <input type="time" id="input-depart" step="1">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Délai estimé (min)</div>
+        <input type="number" id="input-delai" placeholder="8" min="1" max="60" value="8">
+      </div>
+    </div>
+    <button class="btn btn-radio" onclick="addCompetitor()">+ ENREGISTRER ÉQUIPAGE</button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title" id="list-title">🏁 Équipages</div>
+  <div id="competitors-list"></div>
+</div>
+
+<!-- MODAL Radio -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">📻 MESSAGE RADIO</div>
+    <div class="modal-sub">Ajouter rapidement un équipage annoncé par radio</div>
+    <div class="form-group" style="margin-bottom:10px">
+      <div class="form-label">N° Équipage</div>
+      <input type="number" id="modal-numero" placeholder="42" min="1" max="999" style="font-size:32px">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <div class="form-label">Heure de départ annoncée</div>
+      <input type="time" id="modal-depart" step="1">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <div class="form-label">Pilote (optionnel)</div>
+      <input type="text" id="modal-nom" placeholder="Dupont / Martin">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">ANNULER</button>
+      <button class="btn btn-confirm" onclick="addFromModal()">✓ VALIDER</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL Reset -->
+<div class="modal-overlay" id="reset-modal-overlay">
+  <div class="modal" style="border-color:var(--red)">
+    <div class="modal-title" style="color:var(--red)">NOUVELLE SPECIALE</div>
+    <div class="modal-sub">Que voulez-vous conserver pour la prochaine speciale ?</div>
+    <div style="margin:14px 0;display:flex;flex-direction:column;gap:12px">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px">
+        <input type="checkbox" id="reset-keep-competitors" style="width:20px;height:20px;accent-color:var(--accent)">
+        <span>Garder la liste des équipages <span style="color:var(--muted);font-size:12px">(remet les pointages a zero)</span></span>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px">
+        <input type="checkbox" id="reset-keep-config" checked style="width:20px;height:20px;accent-color:var(--accent)">
+        <span>Garder la configuration du poste <span style="color:var(--muted);font-size:12px">(poste, commissaire)</span></span>
+      </label>
+    </div>
+    <div style="background:rgba(245,35,87,0.1);border:1px solid rgba(245,35,87,0.3);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--red)">
+      Cette action est irreversible. Pensez a generer le PDF avant.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeResetModal()">ANNULER</button>
+      <button class="btn" style="background:var(--red);color:#fff;flex:2" onclick="doReset()">REINITIALISER</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL Edition -->
+<div class="modal-overlay" id="edit-modal-overlay">
+  <div class="modal" style="border-color: var(--accent)">
+    <div class="modal-title" style="color:var(--accent)">✏️ MODIFIER ÉQUIPAGE</div>
+    <div class="modal-sub" id="edit-modal-sub">Modification des informations</div>
+    <input type="hidden" id="edit-id">
+    <div class="form-row" style="margin-bottom:10px">
+      <div class="form-group">
+        <div class="form-label">N° Équipage</div>
+        <input type="number" id="edit-numero" min="1" max="999" style="font-size:28px">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Délai estimé (min)</div>
+        <input type="number" id="edit-delai" min="1" max="60" style="font-size:28px">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <div class="form-label">Pilote / Équipage</div>
+      <input type="text" id="edit-nom" placeholder="Dupont / Martin">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <div class="form-label">Heure de départ</div>
+      <input type="time" id="edit-depart" step="1">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <div class="form-label">Heure de passage (laisser vide pour effacer)</div>
+      <input type="time" id="edit-passage" step="1">
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <div class="form-label">Heure d'arrivée (laisser vide pour effacer)</div>
+      <input type="time" id="edit-arrivee" step="1">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeEditModal()">ANNULER</button>
+      <button class="btn" style="background:var(--accent);color:#000;flex:2" onclick="saveEdit()">✓ ENREGISTRER</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let competitors = JSON.parse(localStorage.getItem('commissaire-competitors') || '[]');
+  let config = JSON.parse(localStorage.getItem('commissaire-config') || '{"poste":"","speciale":"","commissaire":"","rallye":""}');
+  let currentFilter = 'all';
+  let audioCtx = null;
+  let alarmInterval = null;
+  let alarmSilenced = false;
+  let lastLateCount = 0;
+
+  // Init config display
+  if (config.poste || config.rallye) {
+    document.getElementById('poste-display').textContent = config.poste || '—';
+    document.getElementById('speciale-display').textContent = config.speciale || '—';
+    document.getElementById('commissaire-display').textContent = config.commissaire || '—';
+    document.getElementById('input-poste').value = config.poste;
+    document.getElementById('input-speciale').value = config.speciale;
+    document.getElementById('input-commissaire').value = config.commissaire;
+    document.getElementById('input-rallye').value = config.rallye || '';
+    if (config.rallye) document.getElementById('rallye-display-header').textContent = config.rallye.toUpperCase();
+  }
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toTimeString().slice(0, 8);
+    checkLate();
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Default time to now
+  function setDefaultTime() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('input-depart').value = `${h}:${m}:${s}`.slice(0,5);
+    document.getElementById('modal-depart').value = `${h}:${m}`;
+  }
+  setDefaultTime();
+
+  function saveConfig() {
+    config = {
+      rallye: document.getElementById('input-rallye').value.trim(),
+      poste: document.getElementById('input-poste').value.trim(),
+      speciale: document.getElementById('input-speciale').value.trim(),
+      commissaire: document.getElementById('input-commissaire').value.trim(),
+    };
+    localStorage.setItem('commissaire-config', JSON.stringify(config));
+    document.getElementById('poste-display').textContent = config.poste || '—';
+    document.getElementById('speciale-display').textContent = config.speciale || '—';
+    document.getElementById('commissaire-display').textContent = config.commissaire || '—';
+    document.getElementById('rallye-display-header').textContent = config.rallye ? config.rallye.toUpperCase() : '';
+    showToast('Configuration sauvegardée ✓');
+  }
+
+  function save() {
+    localStorage.setItem('commissaire-competitors', JSON.stringify(competitors));
+    render();
+  }
+
+  function addCompetitor() {
+    const num = document.getElementById('input-numero').value.trim();
+    const nom = document.getElementById('input-nom').value.trim() || `Équipage ${num}`;
+    const depart = document.getElementById('input-depart').value;
+    const delai = parseInt(document.getElementById('input-delai').value) || 8;
+
+    if (!num || !depart) {
+      showToast('Équipage et heure requis !', 'error');
+      return;
+    }
+
+    if (competitors.find(c => c.num == num)) {
+      showToast(`Équipage #${num} déjà enregistré`, 'error');
+      return;
+    }
+
+    competitors.push({
+      id: Date.now(),
+      num: parseInt(num),
+      nom,
+      depart,
+      delai,
+      passageTime: null,
+      arriveeTime: null,
+      status: 'waiting'
+    });
+
+    competitors.sort((a, b) => a.depart.localeCompare(b.depart));
+    save();
+    showToast(`#${num} ${nom} — enregistré !`);
+    document.getElementById('input-numero').value = '';
+    document.getElementById('input-nom').value = '';
+    setDefaultTime();
+    document.getElementById('input-numero').focus();
+  }
+
+  function markPassage(id) {
+    const c = competitors.find(c => c.id === id);
+    if (!c) return;
+    if (c.status === 'abandoned') { showToast(`#${c.num} — équipage abandonné`, 'error'); return; }
+    const now = new Date();
+    c.passageTime = now.toTimeString().slice(0, 8);
+    c.status = 'passed';
+    save();
+    showToast(`#${c.num} — PASSAGE POINTÉ ✓`, 'warning');
+    // Vibration
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+  }
+
+  function markArrivee(id) {
+    const c = competitors.find(c => c.id === id);
+    if (!c) return;
+    const now = new Date();
+    c.arriveeTime = now.toTimeString().slice(0, 8);
+    c.status = 'arrived';
+    save();
+    showToast(`#${c.num} — ARRIVÉE CONFIRMÉE ✓`);
+    if (navigator.vibrate) navigator.vibrate([200]);
+  }
+
+  function deleteCompetitor(id) {
+    if (!confirm('Supprimer ce équipage ?')) return;
+    competitors = competitors.filter(c => c.id !== id);
+    save();
+  }
+
+  function checkLate() {
+    const now = new Date();
+    competitors.forEach(c => {
+      if (c.status === 'waiting') {
+        const [h, m] = c.depart.split(':').map(Number);
+        const depart = new Date();
+        depart.setHours(h, m, 0, 0);
+        const expected = new Date(depart.getTime() + c.delai * 60000);
+        if (now > expected) {
+          c.status = 'late';
+        }
+      }
+    });
+    updateStats();
+  }
+
+  function getDelta(c) {
+    if (!c.passageTime) return null;
+    const [dh, dm] = c.depart.split(':').map(Number);
+    const depart = new Date(); depart.setHours(dh, dm, 0, 0);
+    const expected = new Date(depart.getTime() + c.delai * 60000);
+    const [ph, pm, ps] = c.passageTime.split(':').map(Number);
+    const passage = new Date(); passage.setHours(ph, pm, ps, 0);
+    const diff = Math.round((passage - expected) / 1000);
+    return diff;
+  }
+
+  function setFilter(f) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-tab').forEach((t, i) => {
+      t.classList.toggle('active', ['all','waiting','passed','arrived','late','abandoned'][i] === f);
+    });
+    render();
+  }
+
+  function updateStats() {
+    const total = competitors.length;
+    const passed = competitors.filter(c => c.status === 'passed' || c.status === 'arrived').length;
+    const arrived = competitors.filter(c => c.status === 'arrived').length;
+    const late = competitors.filter(c => c.status === 'late').length;
+    const abandoned = competitors.filter(c => c.status === 'abandoned').length;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-passed').textContent = passed;
+    document.getElementById('stat-arrived').textContent = arrived;
+    const statLate = document.getElementById('stat-late');
+    statLate.textContent = late;
+    if (late > 0) {
+      statLate.classList.add('stat-late-alert');
+      startAlarm();
+    } else {
+      statLate.classList.remove('stat-late-alert');
+      stopAlarm();
+    }
+    const el = document.getElementById('stat-abandoned');
+    if (el) el.textContent = abandoned;
+  }
+
+  function render() {
+    updateStats();
+    const list = document.getElementById('competitors-list');
+    let filtered = competitors;
+    if (currentFilter !== 'all') {
+      filtered = competitors.filter(c => c.status === currentFilter);
+    }
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty"><div class="empty-icon">🏁</div>Aucun équipage ${currentFilter !== 'all' ? 'dans cette catégorie' : 'enregistré'}</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(c => {
+      const delta = getDelta(c);
+      let deltaHTML = '';
+      if (delta !== null) {
+        if (delta > 30) {
+          deltaHTML = `<div class="delta-time late">+${delta}s vs prévu ⚠</div>`;
+        } else if (delta < -30) {
+          deltaHTML = `<div class="delta-time ontime">${delta}s vs prévu</div>`;
+        } else {
+          deltaHTML = `<div class="delta-time ontime">Dans les temps</div>`;
+        }
+      }
+
+      const now = new Date();
+      const [dh, dm] = c.depart.split(':').map(Number);
+      const depart = new Date(); depart.setHours(dh, dm, 0, 0);
+      const expected = new Date(depart.getTime() + c.delai * 60000);
+      const expectedStr = expected.toTimeString().slice(0,5);
+
+      return `
+      <div class="competitor-card ${c.status}" data-id="${c.id}">
+        <div class="card-header">
+          <div class="car-number">${c.num}</div>
+          <div class="car-info">
+            <div class="car-name">${c.nom}</div>
+            <div class="car-times">
+              <span class="time-badge badge-depart">🚦 ${c.depart}</span>
+              ${c.passageTime ? `<span class="time-badge badge-passage">📍 ${c.passageTime}</span>` : `<span class="time-badge" style="background:rgba(100,100,100,0.2);color:#666;border:1px solid #333">Prévu ~${expectedStr}</span>`}
+              ${c.arriveeTime ? `<span class="time-badge badge-arrivee">✓ ${c.arriveeTime}</span>` : ''}
+              ${c.status === 'late' ? `<span class="time-badge badge-late">⚠ RETARD</span>` : ''}
+              ${c.status === 'abandoned' ? `<span class="time-badge" style="background:rgba(136,136,136,0.2);color:#aaa;border:1px solid #555">🚫 ABANDON</span>` : ''}
+            </div>
+            ${deltaHTML}
+          </div>
+          <div class="status-dot ${c.status}"></div>
+        </div>
+        <div class="card-actions">
+          <button class="action-btn passage-btn" onclick="markPassage(${c.id})" ${(c.passageTime || c.status === 'abandoned') ? 'disabled' : ''}>
+            📍 PASSAGE
+          </button>
+          <button class="action-btn arrivee-btn" onclick="markArrivee(${c.id})" ${(c.arriveeTime || !c.passageTime) ? 'disabled' : ''} title="${!c.passageTime ? 'Pointez le passage d\'abord' : ''}">
+            🏁 ARRIVÉE
+          </button>
+          <button class="action-btn abandon-btn" id="abandon-btn-${c.id}" onclick="toggleAbandon(${c.id})" style="${c.status === 'abandoned' ? 'color:#fff;background:rgba(255,140,0,0.25)' : 'color:#ff8c00'}">
+            ${c.status === 'abandoned' ? '🚫 ABANDON' : '🚩 ABANDON'}
+          </button>
+          <button class="action-btn edit-btn" onclick="openEditModal(${c.id})">✏️</button>
+          <button class="action-btn delete-btn" onclick="deleteCompetitor(${c.id})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openModal() {
+    setDefaultTime();
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('modal-numero').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+
+  function addFromModal() {
+    const num = document.getElementById('modal-numero').value.trim();
+    const depart = document.getElementById('modal-depart').value;
+    const nom = document.getElementById('modal-nom').value.trim() || `Équipage ${num}`;
+
+    if (!num || !depart) {
+      showToast('Équipage et heure requis !', 'error');
+      return;
+    }
+
+    if (competitors.find(c => c.num == num)) {
+      showToast(`Équipage #${num} déjà enregistré`, 'error');
+      return;
+    }
+
+    const delai = parseInt(document.getElementById('input-delai').value) || 8;
+    competitors.push({ id: Date.now(), num: parseInt(num), nom, depart, delai, passageTime: null, arriveeTime: null, status: 'waiting' });
+    competitors.sort((a, b) => a.depart.localeCompare(b.depart));
+    save();
+    closeModal();
+    showToast(`#${num} — Enregistré !`);
+    document.getElementById('modal-numero').value = '';
+    document.getElementById('modal-nom').value = '';
+    if (navigator.vibrate) navigator.vibrate(50);
+  }
+
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (type ? ' ' + type : '');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // Keyboard shortcut: press R to open radio modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'r' || e.key === 'R') openModal();
+  });
+
+  // Close modal on overlay click
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+
+  // Enter in modal fields
+  document.getElementById('modal-depart').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addFromModal();
+  });
+
+  function openEditModal(id) {
+    const c = competitors.find(c => c.id === id);
+    if (!c) return;
+    document.getElementById('edit-id').value = id;
+    document.getElementById('edit-modal-sub').textContent = `Équipage #${c.num} — ${c.nom}`;
+    document.getElementById('edit-numero').value = c.num;
+    document.getElementById('edit-nom').value = c.nom;
+    document.getElementById('edit-depart').value = c.depart;
+    document.getElementById('edit-delai').value = c.delai;
+    document.getElementById('edit-passage').value = c.passageTime ? c.passageTime.slice(0,5) : '';
+    document.getElementById('edit-arrivee').value = c.arriveeTime ? c.arriveeTime.slice(0,5) : '';
+    document.getElementById('edit-modal-overlay').classList.add('open');
+  }
+
+  function closeEditModal() {
+    document.getElementById('edit-modal-overlay').classList.remove('open');
+  }
+
+  function saveEdit() {
+    const id = parseInt(document.getElementById('edit-id').value);
+    const c = competitors.find(c => c.id === id);
+    if (!c) return;
+
+    const newNum = parseInt(document.getElementById('edit-numero').value);
+    const newNom = document.getElementById('edit-nom').value.trim();
+    const newDepart = document.getElementById('edit-depart').value;
+    const newDelai = parseInt(document.getElementById('edit-delai').value) || 8;
+    const newPassage = document.getElementById('edit-passage').value;
+    const newArrivee = document.getElementById('edit-arrivee').value;
+
+    if (!newNum || !newDepart) {
+      showToast('Équipage et heure requis !', 'error');
+      return;
+    }
+
+    // Check number conflict with another competitor
+    if (newNum !== c.num && competitors.find(x => x.num === newNum)) {
+      showToast(`Équipage #${newNum} déjà utilisé !`, 'error');
+      return;
+    }
+
+    c.num = newNum;
+    c.nom = newNom || `Équipage ${newNum}`;
+    c.depart = newDepart;
+    c.delai = newDelai;
+    c.passageTime = newPassage ? newPassage + ':00' : null;
+    c.arriveeTime = newArrivee ? newArrivee + ':00' : null;
+
+    // Recalculate status
+    if (c.arriveeTime) {
+      c.status = 'arrived';
+    } else if (c.passageTime) {
+      c.status = 'passed';
+    } else {
+      c.status = 'waiting';
+    }
+
+    competitors.sort((a, b) => a.depart.localeCompare(b.depart));
+    save();
+    closeEditModal();
+    showToast(`#${c.num} — Modifié ✓`, 'warning');
+  }
+
+  document.getElementById('edit-modal-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('edit-modal-overlay')) closeEditModal();
+  });
+
+
+  function toggleAbandon(id) {
+    const c = competitors.find(c => c.id === id);
+    if (!c) return;
+    if (c.status === 'abandoned') {
+      // Restore previous status
+      if (c.arriveeTime) c.status = 'arrived';
+      else if (c.passageTime) c.status = 'passed';
+      else c.status = 'waiting';
+      save();
+        showToast(`#${c.num} — Abandon annulé`);
+    } else {
+      c.status = 'abandoned';
+      save();
+        showToast(`#${c.num} — ABANDON enregistré`, 'error');
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+  }
+
+  function confirmReset() {
+    document.getElementById('reset-modal-overlay').classList.add('open');
+  }
+
+  function closeResetModal() {
+    document.getElementById('reset-modal-overlay').classList.remove('open');
+  }
+
+  function doReset() {
+    const keepCompetitors = document.getElementById('reset-keep-competitors').checked;
+    const keepConfig = document.getElementById('reset-keep-config').checked;
+
+    if (keepCompetitors) {
+      competitors = competitors.map(c => ({ ...c, passageTime: null, arriveeTime: null, status: 'waiting' }));
+    } else {
+      competitors = [];
+    }
+
+    if (!keepConfig) {
+      config = { poste: '', speciale: '', commissaire: '' };
+      document.getElementById('poste-display').textContent = '—';
+      document.getElementById('speciale-display').textContent = '—';
+      document.getElementById('commissaire-display').textContent = '—';
+      document.getElementById('input-poste').value = '';
+      document.getElementById('input-speciale').value = '';
+      document.getElementById('input-commissaire').value = '';
+    } else {
+      config.speciale = '';
+      document.getElementById('speciale-display').textContent = '—';
+      document.getElementById('input-speciale').value = '';
+    }
+
+    localStorage.setItem('commissaire-config', JSON.stringify(config));
+    localStorage.setItem('commissaire-competitors', JSON.stringify(competitors));
+    closeResetModal();
+    render();
+    showToast('Remise a zero effectuee !');
+  }
+
+  document.getElementById('reset-modal-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('reset-modal-overlay')) closeResetModal();
+  });
+
+  function autoSauvegarde() {
+    try {
+      const data = { config, competitors, savedAt: new Date().toISOString() };
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const speciale = config.speciale ? '-' + config.speciale.replace(/\s/g,'-') : '';
+      const rallye = config.rallye ? config.rallye.replace(/\s/g,'-') + speciale : 'commissaire' + speciale;
+      a.download = rallye + '-sauvegarde.json';
+      a.href = url;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch(e) { /* silencieux */ }
+  }
+
+  function exportSauvegarde() {
+    const data = {
+      config: config,
+      competitors: competitors,
+      savedAt: new Date().toISOString()
+    };
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const speciale = config.speciale ? '-' + config.speciale.replace(/\s/g,'-') : '';
+    const rallye = config.rallye ? config.rallye.replace(/\s/g,'-') + speciale : 'commissaire' + speciale;
+    a.download = rallye + '-sauvegarde.json';
+    a.href = url;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Sauvegarde téléchargée !');
+  }
+
+  function importSauvegarde(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data.competitors && data.config) {
+          competitors = data.competitors;
+          config = data.config;
+          localStorage.setItem('commissaire-competitors', JSON.stringify(competitors));
+          localStorage.setItem('commissaire-config', JSON.stringify(config));
+          // Refresh displays
+          document.getElementById('poste-display').textContent = config.poste || '—';
+          document.getElementById('speciale-display').textContent = config.speciale || '—';
+          document.getElementById('commissaire-display').textContent = config.commissaire || '—';
+          document.getElementById('rallye-display-header').textContent = config.rallye ? config.rallye.toUpperCase() : '';
+          document.getElementById('input-poste').value = config.poste || '';
+          document.getElementById('input-speciale').value = config.speciale || '';
+          document.getElementById('input-commissaire').value = config.commissaire || '';
+          document.getElementById('input-rallye').value = config.rallye || '';
+          render();
+          showToast('Données restaurées ✓');
+        } else {
+          showToast('Fichier invalide', 'error');
+        }
+      } catch(err) {
+        showToast('Erreur de lecture', 'error');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  // ---- ALARME SONORE ----
+  function beep() {
+    try {
+      const snd = document.getElementById('beep-sound');
+      snd.currentTime = 0;
+      snd.play().catch(() => {});
+    } catch(e) {}
+  }
+
+  // Déverrouiller le son dès la première interaction utilisateur
+  document.addEventListener('touchstart', function unlock() {
+    const snd = document.getElementById('beep-sound');
+    snd.play().then(() => { snd.pause(); snd.currentTime = 0; }).catch(() => {});
+    document.removeEventListener('touchstart', unlock);
+  }, { once: true });
+
+  function startAlarm() {
+    const late = competitors.filter(c => c.status === 'late').length;
+    // Reset silence si nouveau équipage en retard
+    if (late > lastLateCount) {
+      alarmSilenced = false;
+    }
+    lastLateCount = late;
+    if (alarmSilenced) return;
+    if (alarmInterval) return; // déjà en cours
+    beep();
+    alarmInterval = setInterval(() => {
+      if (!alarmSilenced) beep();
+    }, 2500);
+  }
+
+  function stopAlarm() {
+    lastLateCount = 0;
+    alarmSilenced = false;
+    if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+  }
+
+  function silenceAlarm() {
+    alarmSilenced = true;
+    if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+    showToast('Alarme coupée', 'warning');
+    // Se réactive si un nouveau équipage passe en retard
+  }
+
+  render();
+</script>
+
+<!-- FAB buttons -->
+<!-- Boutons gauche : Reset + PDF -->
+<div style="position:fixed;bottom:20px;left:16px;z-index:150;display:flex;flex-direction:column;gap:12px;align-items:center">
+  <button onclick="confirmReset()" title="Remise a zero pour nouvelle speciale" style="background:var(--red);border:none;border-radius:50%;width:52px;height:52px;font-size:22px;cursor:pointer;box-shadow:0 4px 16px rgba(245,35,87,0.4);display:flex;align-items:center;justify-content:center;transition:transform 0.1s" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+    🔄
+  </button>
+  <button onclick="exportPDF()" title="Générer le récapitulatif PDF" style="background:var(--green);border:none;border-radius:50%;width:52px;height:52px;font-size:22px;cursor:pointer;box-shadow:0 4px 16px rgba(35,245,122,0.4);display:flex;align-items:center;justify-content:center;transition:transform 0.1s" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+    📄
+  </button>
+</div>
+
+<!-- Boutons droit : Nav + Radio -->
+<div style="position:fixed;bottom:20px;right:16px;z-index:150;display:flex;flex-direction:column;gap:12px;align-items:center">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Haut de page" style="background:var(--surface);border:1px solid var(--border);border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;transition:transform 0.1s;color:var(--text)" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+    ⬆️
+  </button>
+  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Bas de page" style="background:var(--surface);border:1px solid var(--border);border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;transition:transform 0.1s;color:var(--text)" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+    ⬇️
+  </button>
+  <button onclick="openModal()" style="background:var(--blue);border:none;border-radius:50%;width:64px;height:64px;font-size:28px;cursor:pointer;box-shadow:0 4px 20px rgba(35,120,245,0.5);display:flex;align-items:center;justify-content:center;transition:transform 0.1s" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+    📻
+  </button>
+</div>
+
+<style>
+@media print {
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body > *:not(#print-area) { display: none !important; }
+  #print-area {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: white !important;
+    color: black !important;
+    font-family: Arial, sans-serif !important;
+    padding: 16px !important;
+    font-size: 12px !important;
+  }
+}
+</style>
+
+<div id="print-area" style="display:none"></div>
+<audio id="beep-sound" preload="auto" src="data:audio/wav;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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"></audio>
+
+<script>
+function exportPDF() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('fr-FR');
+  const timeStr = now.toTimeString().slice(0,8);
+
+  const total = competitors.length;
+  const passed = competitors.filter(c => c.passageTime).length;
+  const arrived = competitors.filter(c => c.arriveeTime).length;
+  const late = competitors.filter(c => c.status === 'late').length;
+  const waiting = competitors.filter(c => c.status === 'waiting').length;
+  const abandoned = competitors.filter(c => c.status === 'abandoned').length;
+
+  const rows = [...competitors].sort((a,b) => a.depart.localeCompare(b.depart)).map(c => {
+    const statusLabel = { waiting: 'En attente', passed: 'Passe', arrived: 'Arrive', late: 'RETARD', abandoned: 'ABANDON' }[c.status] || c.status;
+    const statusColor = { waiting: '#888', passed: '#d08000', arrived: '#1a9a50', late: '#cc0033', abandoned: '#888' }[c.status] || '#000';
+    const bg = c.status === 'late' ? '#fff0f0' : c.status === 'arrived' ? '#f0fff5' : c.status === 'abandoned' ? '#f5f5f5' : 'white';
+    return `<tr style="background:${bg};border-bottom:1px solid #ddd">
+      <td style="padding:6px 8px;font-weight:700;font-size:15px">${c.num}</td>
+      <td style="padding:6px 8px">${c.nom}</td>
+      <td style="padding:6px 8px;font-family:monospace">${c.depart}</td>
+      <td style="padding:6px 8px;font-family:monospace">${c.passageTime || '—'}</td>
+      <td style="padding:6px 8px;font-family:monospace">${c.arriveeTime || '—'}</td>
+      <td style="padding:6px 8px;font-weight:700;color:${statusColor}">${statusLabel}</td>
+    </tr>`;
+  }).join('');
+
+  const html = `
+    <div style="max-width:800px;margin:0 auto;font-family:Arial,sans-serif;color:#111">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;border-bottom:3px solid #e8a000;padding-bottom:14px">
+        <div>
+          ${config.rallye ? `<div style="font-size:32px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#e8a000;line-height:1">${config.rallye}</div>` : ''}
+          <div style="font-size:14px;font-weight:700;color:#888;margin-top:4px;letter-spacing:2px;text-transform:uppercase">Main Courante — Récapitulatif de spéciale</div>
+        </div>
+        <div style="text-align:right;font-size:13px;color:#555">
+          <div>Edite le ${dateStr}</div>
+          <div>a ${timeStr}</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:16px;margin-bottom:20px">
+        <div style="flex:1;background:#f5f5f5;border-radius:8px;padding:10px 14px">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#888">Poste</div>
+          <div style="font-size:20px;font-weight:900">${config.poste || '—'}</div>
+        </div>
+        <div style="flex:1;background:#f5f5f5;border-radius:8px;padding:10px 14px">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#888">Speciale</div>
+          <div style="font-size:20px;font-weight:900">${config.speciale || '—'}</div>
+        </div>
+        <div style="flex:2;background:#f5f5f5;border-radius:8px;padding:10px 14px">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#888">Commissaire</div>
+          <div style="font-size:20px;font-weight:900">${config.commissaire || '—'}</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px">
+        <div style="flex:1;text-align:center;background:#f0f0f0;border-radius:8px;padding:8px">
+          <div style="font-size:22px;font-weight:900">${total}</div>
+          <div style="font-size:10px;color:#666;text-transform:uppercase">Engages</div>
+        </div>
+        <div style="flex:1;text-align:center;background:#fff3cd;border-radius:8px;padding:8px">
+          <div style="font-size:22px;font-weight:900;color:#d08000">${passed}</div>
+          <div style="font-size:10px;color:#666;text-transform:uppercase">Passes</div>
+        </div>
+        <div style="flex:1;text-align:center;background:#d4edda;border-radius:8px;padding:8px">
+          <div style="font-size:22px;font-weight:900;color:#1a9a50">${arrived}</div>
+          <div style="font-size:10px;color:#666;text-transform:uppercase">Arrives</div>
+        </div>
+        <div style="flex:1;text-align:center;background:#f8d7da;border-radius:8px;padding:8px">
+          <div style="font-size:22px;font-weight:900;color:#cc0033">${late}</div>
+          <div style="font-size:10px;color:#666;text-transform:uppercase">Retard</div>
+        </div>
+        <div style="flex:1;text-align:center;background:#f0f0f0;border-radius:8px;padding:8px">
+          <div style="font-size:22px;font-weight:900;color:#888">${waiting}</div>
+          <div style="font-size:10px;color:#666;text-transform:uppercase">Attente</div>
+        </div>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr style="background:#222;color:white">
+            <th style="padding:8px;text-align:left">Équipage</th>
+            <th style="padding:8px;text-align:left">Équipage</th>
+            <th style="padding:8px;text-align:left">Départ</th>
+            <th style="padding:8px;text-align:left">Passage</th>
+            <th style="padding:8px;text-align:left">Arrivée</th>
+            <th style="padding:8px;text-align:left">Statut</th>
+          </tr>
+        </thead>
+        <tbody>${rows || '<tr><td colspan="6" style="text-align:center;padding:20px;color:#999">Aucun équipage enregistre</td></tr>'}</tbody>
+      </table>
+
+      <div style="margin-top:30px;padding-top:12px;border-top:1px solid #ccc;font-size:10px;color:#999;display:flex;justify-content:space-between">
+        <span>Main Courante — Application de pointage</span>
+        <span>Document genere le ${dateStr} a ${timeStr}</span>
+      </div>
+    </div>`;
+
+  // Ouvre une nouvelle fenetre avec le HTML complet — fiable sur Android
+  const fullPage = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recapitulatif ${config.speciale || 'Speciale'} - ${config.rallye || 'Rallye'}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: white; color: #111; font-family: Arial, sans-serif; padding: 20px; }
+  @media print {
+    body { padding: 10px; }
+    button { display: none !important; }
+  }
+</style>
+</head>
+<body>
+${html}
+<div style="margin-top:30px;text-align:center">
+  <button onclick="window.print()" style="background:#e8a000;color:#000;border:none;padding:12px 32px;font-size:16px;font-weight:700;border-radius:8px;cursor:pointer;letter-spacing:1px">
+    IMPRIMER / ENREGISTRER PDF
+  </button>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(() => console.log('Service Worker enregistré'))
+      .catch(e => console.log('SW erreur:', e));
+  });
+}
+</script>
+</body>
+</html>`;
+
+  const blob = new Blob([fullPage], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+}
+</script>
+
+</body>
+</html>
